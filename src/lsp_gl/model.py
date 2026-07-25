@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Mapping, Optional, Tuple, Union
 
-from .category import FactorObservation, LinearCategoryScale
+from .category import FactorObservation, LinearCategoryScale, PreferenceScale
 from .operators import GradedOperator
 
 
@@ -34,6 +34,8 @@ def weighted(criterion: Criterion, weight: float = 1.0) -> WeightedCriterion:
 
 @dataclass(frozen=True)
 class EvaluationResult:
+    """One scored node in an evaluated preference tree."""
+
     name: str
     score: float
     children: Tuple[EvaluationResult, ...] = ()
@@ -51,11 +53,13 @@ class EvaluationResult:
 
 
 class EvaluationModel:
+    """Evaluates a hierarchical LSP criterion against factor observations."""
+
     def __init__(
         self,
         root: Criterion,
         *,
-        scale: Optional[LinearCategoryScale] = None,
+        scale: Optional[PreferenceScale] = None,
     ) -> None:
         self.root = root
         self.scale = scale or LinearCategoryScale()

@@ -1,9 +1,18 @@
 from dataclasses import dataclass, field
-from typing import Mapping
+from typing import Mapping, Protocol
+
+
+class PreferenceScale(Protocol):
+    """Maps a stakeholder category to a normalized preference."""
+
+    def to_preference(self, category: int) -> float:
+        ...
 
 
 @dataclass(frozen=True)
 class LinearCategoryScale:
+    """Initial replaceable mapping from integer categories to ``[0, 1]``."""
+
     minimum: int = 1
     maximum: int = 7
 
@@ -19,5 +28,7 @@ class LinearCategoryScale:
 
 @dataclass(frozen=True)
 class FactorObservation:
+    """A stakeholder rating plus the raw measurements that informed it."""
+
     category: int
     raw_metrics: Mapping[str, object] = field(default_factory=dict)

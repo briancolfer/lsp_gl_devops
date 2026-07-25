@@ -41,6 +41,7 @@ INCIDENT_FACTOR_NAMES = tuple(
         + ROLLFORWARD_FACTORS
     )
 )
+"""Factor names in the initial, explicitly heuristic incident profile."""
 
 
 class Cause(Enum):
@@ -111,6 +112,8 @@ def _recovery_model(
 
 
 class IncidentEvaluator:
+    """Evaluate cause evidence and recovery alternatives without forcing certainty."""
+
     def __init__(
         self,
         *,

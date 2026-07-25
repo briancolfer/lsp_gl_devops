@@ -30,6 +30,7 @@ CICD_FACTOR_NAMES = (
     "pipeline_efficiency",
     "delivery_cost_efficiency",
 )
+"""Factor names in the initial, explicitly heuristic release profile."""
 
 
 class ReleaseRecommendation(Enum):
@@ -84,6 +85,8 @@ def _build_model() -> EvaluationModel:
 
 
 class CICDEvaluator:
+    """Score CI/CD release readiness using the initial heuristic profile."""
+
     def __init__(
         self,
         *,

@@ -46,6 +46,8 @@ def weighted_power_mean(
     *,
     exponent: float,
 ) -> float:
+    """Return a weighted power mean after normalizing positive weights."""
+
     normalized_values, normalized_weights = _validated_inputs(values, weights)
     if not math.isfinite(exponent):
         raise ValueError("exponent must be finite")
@@ -73,6 +75,8 @@ def weighted_power_mean(
 
 
 def negate(value: float) -> float:
+    """Return the standard graded complement ``1 - value``."""
+
     normalized_value = float(value)
     if (
         not math.isfinite(normalized_value)
@@ -85,6 +89,8 @@ def negate(value: float) -> float:
 
 @dataclass(frozen=True)
 class GradedOperator:
+    """One of the seven basic graded conjunction/disjunction cases."""
+
     kind: _OperatorKind
     exponent: Optional[float] = None
 
