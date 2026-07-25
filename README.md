@@ -18,6 +18,13 @@ The domain profiles are **heuristic starting hypotheses**, not universal
 policy. Their factors, weights, operators, and decision thresholds must be
 reviewed by stakeholders and calibrated against observed outcomes.
 
+## Documentation
+
+- [Documentation index](docs/README.md)
+- [What this repository is and why it exists](docs/what-and-why.md)
+- [How to use the library and reference profiles](docs/how-to-use.md)
+- [How to calibrate the model from feedback](docs/calibration.md)
+
 ## Preference inputs
 
 Each factor is rated in one of seven categories. The initial mapping is linear:
