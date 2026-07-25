@@ -22,3 +22,17 @@ pip-wheel-metadata/
 
 *.log
 .DS_Store
+
+# IntelliJ-based IDEs
+.idea/
+*.iml
+
+# Visual Studio Code
+.vscode/
+*.code-workspace
+
+# Vim
+.vim/
+*.swp
+*.swo
+*~
