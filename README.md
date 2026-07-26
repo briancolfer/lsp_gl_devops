@@ -4,7 +4,7 @@ This project is a reference implementation of Jozo Dujmović's Logic Scoring
 of Preference (LSP) and Graded Logic ideas applied to software delivery and
 incident response.
 
-It contains three layers:
+It contains four layers:
 
 1. A reusable Python library for category-to-preference mapping, weighted
    power means, seven basic graded conjunction/disjunction cases, negation,
@@ -13,6 +13,7 @@ It contains three layers:
 3. An initial incident profile that separately evaluates likely cause
    (application or infrastructure) and recovery action (rollback or
    rollforward).
+4. A CLI that evaluates TOML inputs and writes JSON decision artifacts.
 
 The domain profiles are **heuristic starting hypotheses**, not universal
 policy. Their factors, weights, operators, and decision thresholds must be
@@ -263,3 +264,15 @@ database compatibility vetoes.
   Making](https://doi.org/10.15439/2024F5242), FedCSIS 2024.
 - Brian Colfer, [From Pipeline Gates to Decision Systems: Applying LSP to
   DevOps](https://briancolfer.github.io/articles/lsp-cicd/).
+
+## CLI
+
+Use the CLI when your input and policy are already in TOML files.
+
+```shell
+.venv/bin/python -m lsp_gl --help
+.venv/bin/python -m lsp_gl cicd --evaluation examples/cicd-evaluation.toml
+.venv/bin/python -m lsp_gl incident --evaluation examples/incident-evaluation.toml
+```
+
+Add `--output result.json` to either command to write the artifact to disk.

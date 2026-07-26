@@ -12,6 +12,32 @@ uv sync
 The tests are the behavioral specification. Run them before and after changing
 operators, preference mappings, factor trees, or decision thresholds.
 
+## Use the CLI
+
+The package now includes a CLI entry point named `lsp-gl`.
+
+Show top-level help:
+
+```shell
+.venv/bin/python -m lsp_gl --help
+```
+
+Evaluate CI/CD readiness from the example input and print the JSON artifact:
+
+```shell
+.venv/bin/python -m lsp_gl cicd --evaluation examples/cicd-evaluation.toml
+```
+
+Evaluate incident-response alternatives and write JSON output to a file:
+
+```shell
+.venv/bin/python -m lsp_gl incident \
+  --evaluation examples/incident-evaluation.toml \
+  --output incident-result.json
+```
+
+Both subcommands support `--help` and optional threshold overrides.
+
 ## Load a policy and evaluation input
 
 The built-in evaluators load their packaged policies automatically. External

@@ -28,6 +28,7 @@ The repository provides:
 - seven basic graded conjunction/disjunction operators and negation
 - hierarchical preference trees
 - strict TOML policy and evaluation-input loading
+- a CLI for evaluating TOML input files into JSON artifacts
 - JSON result artifacts containing decision trees and raw evidence
 - a CI/CD release-readiness reference profile
 - an incident-response reference profile for cause attribution and recovery
