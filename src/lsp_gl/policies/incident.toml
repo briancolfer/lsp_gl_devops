@@ -1,0 +1,163 @@
+schema_version = 1
+profile_id = "incident-response"
+profile_version = "0.1.0"
+status = "heuristic"
+
+[scale]
+kind = "linear"
+minimum_category = 1
+maximum_category = 7
+
+[decision]
+kind = "incident"
+application_root = "application_cause"
+infrastructure_root = "infrastructure_cause"
+rollback_root = "rollback"
+rollforward_root = "rollforward"
+minimum_score = 0.60
+minimum_margin = 0.10
+
+[[criteria]]
+id = "recent_application_change"
+kind = "factor"
+description = "Evidence that impact correlates with a recent application change"
+
+[[criteria]]
+id = "application_error_concentration"
+kind = "factor"
+description = "Evidence that failures concentrate in the application"
+
+[[criteria]]
+id = "application_scope_isolation"
+kind = "factor"
+description = "Evidence that impact is isolated to the application"
+
+[[criteria]]
+id = "infrastructure_fault_evidence"
+kind = "factor"
+description = "Direct evidence of an infrastructure fault"
+
+[[criteria]]
+id = "cross_service_impact"
+kind = "factor"
+description = "Evidence of impact across multiple services"
+
+[[criteria]]
+id = "dependency_failure_evidence"
+kind = "factor"
+description = "Evidence that a shared dependency is failing"
+
+[[criteria]]
+id = "rollback_reversibility"
+kind = "factor"
+description = "Confidence that application state can be rolled back"
+
+[[criteria]]
+id = "known_good_version_confidence"
+kind = "factor"
+description = "Confidence in the prior version"
+
+[[criteria]]
+id = "rollback_recovery_speed"
+kind = "factor"
+description = "Expected recovery speed from rollback"
+
+[[criteria]]
+id = "database_backward_compatibility"
+kind = "factor"
+description = "Database compatibility with the prior application version"
+
+[[criteria]]
+id = "cause_understanding"
+kind = "factor"
+description = "Confidence that the failure mechanism is understood"
+
+[[criteria]]
+id = "fix_readiness"
+kind = "factor"
+description = "Readiness of a forward fix"
+
+[[criteria]]
+id = "fix_validation_confidence"
+kind = "factor"
+description = "Confidence supplied by validation of the forward fix"
+
+[[criteria]]
+id = "deployment_path_health"
+kind = "factor"
+description = "Ability to deliver a forward fix safely"
+
+[[criteria]]
+id = "database_forward_safety"
+kind = "factor"
+description = "Safety of applying or retaining forward database changes"
+
+[[criteria]]
+id = "application_cause"
+kind = "aggregate"
+description = "Evidence supporting an application cause"
+operator = "neutral"
+children = [
+  { ref = "recent_application_change", weight = 1.0 },
+  { ref = "application_error_concentration", weight = 1.0 },
+  { ref = "application_scope_isolation", weight = 1.0 },
+]
+
+[[criteria]]
+id = "infrastructure_cause"
+kind = "aggregate"
+description = "Evidence supporting an infrastructure cause"
+operator = "neutral"
+children = [
+  { ref = "infrastructure_fault_evidence", weight = 1.0 },
+  { ref = "cross_service_impact", weight = 1.0 },
+  { ref = "dependency_failure_evidence", weight = 1.0 },
+]
+
+[[criteria]]
+id = "rollback_support"
+kind = "aggregate"
+description = "Supporting rollback conditions"
+operator = "soft_conjunction"
+exponent = 0.5
+children = [
+  { ref = "recent_application_change", weight = 1.0 },
+  { ref = "rollback_reversibility", weight = 1.0 },
+  { ref = "known_good_version_confidence", weight = 1.0 },
+  { ref = "rollback_recovery_speed", weight = 1.0 },
+]
+
+[[criteria]]
+id = "rollback"
+kind = "aggregate"
+description = "Overall rollback suitability"
+operator = "hard_conjunction"
+exponent = 0.0
+children = [
+  { ref = "database_backward_compatibility", weight = 1.0 },
+  { ref = "rollback_support", weight = 1.0 },
+]
+
+[[criteria]]
+id = "rollforward_support"
+kind = "aggregate"
+description = "Supporting rollforward conditions"
+operator = "soft_conjunction"
+exponent = 0.5
+children = [
+  { ref = "cause_understanding", weight = 1.0 },
+  { ref = "fix_readiness", weight = 1.0 },
+  { ref = "fix_validation_confidence", weight = 1.0 },
+  { ref = "deployment_path_health", weight = 1.0 },
+]
+
+[[criteria]]
+id = "rollforward"
+kind = "aggregate"
+description = "Overall rollforward suitability"
+operator = "hard_conjunction"
+exponent = 0.0
+children = [
+  { ref = "database_forward_safety", weight = 1.0 },
+  { ref = "rollforward_support", weight = 1.0 },
+]

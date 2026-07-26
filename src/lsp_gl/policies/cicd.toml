@@ -1,0 +1,122 @@
+schema_version = 1
+profile_id = "cicd-release-readiness"
+profile_version = "0.1.0"
+status = "heuristic"
+
+[scale]
+kind = "linear"
+minimum_category = 1
+maximum_category = 7
+
+[decision]
+kind = "cicd"
+root = "release_readiness"
+deploy_threshold = 0.75
+review_threshold = 0.50
+
+[[criteria]]
+id = "security_control_effectiveness"
+kind = "factor"
+description = "Effectiveness of controls that prevent or contain security risk"
+
+[[criteria]]
+id = "security_exposure"
+kind = "factor"
+description = "Acceptability of the change's security exposure"
+
+[[criteria]]
+id = "deployment_stability"
+kind = "factor"
+description = "Evidence that the deployment is stable"
+
+[[criteria]]
+id = "database_change_safety"
+kind = "factor"
+description = "Safety, compatibility, and reversibility of database changes"
+
+[[criteria]]
+id = "test_effectiveness"
+kind = "factor"
+description = "Confidence supplied by relevant tests"
+
+[[criteria]]
+id = "lead_time_performance"
+kind = "factor"
+description = "Suitability of change lead time"
+
+[[criteria]]
+id = "deployment_frequency_suitability"
+kind = "factor"
+description = "Suitability of the delivery frequency"
+
+[[criteria]]
+id = "observability_readiness"
+kind = "factor"
+description = "Ability to detect and understand production behavior"
+
+[[criteria]]
+id = "rollback_readiness"
+kind = "factor"
+description = "Readiness to restore the prior known-good version"
+
+[[criteria]]
+id = "policy_compliance"
+kind = "factor"
+description = "Satisfaction of applicable delivery policy"
+
+[[criteria]]
+id = "auditability"
+kind = "factor"
+description = "Quality of the decision and change audit trail"
+
+[[criteria]]
+id = "pipeline_efficiency"
+kind = "factor"
+description = "Efficiency of the delivery pipeline"
+
+[[criteria]]
+id = "delivery_cost_efficiency"
+kind = "factor"
+description = "Suitability of delivery cost"
+
+[[criteria]]
+id = "critical_safety"
+kind = "aggregate"
+description = "Mandatory safety conditions"
+operator = "hard_conjunction"
+exponent = 0.0
+children = [
+  { ref = "security_control_effectiveness", weight = 1.0 },
+  { ref = "security_exposure", weight = 1.0 },
+  { ref = "deployment_stability", weight = 1.0 },
+  { ref = "database_change_safety", weight = 1.0 },
+]
+
+[[criteria]]
+id = "delivery_fitness"
+kind = "aggregate"
+description = "Supporting delivery conditions with limited compensation"
+operator = "soft_conjunction"
+exponent = 0.5
+children = [
+  { ref = "test_effectiveness", weight = 1.0 },
+  { ref = "lead_time_performance", weight = 1.0 },
+  { ref = "deployment_frequency_suitability", weight = 1.0 },
+  { ref = "observability_readiness", weight = 1.0 },
+  { ref = "rollback_readiness", weight = 1.0 },
+  { ref = "policy_compliance", weight = 1.0 },
+  { ref = "auditability", weight = 1.0 },
+  { ref = "pipeline_efficiency", weight = 1.0 },
+  { ref = "delivery_cost_efficiency", weight = 1.0 },
+]
+
+[[criteria]]
+id = "release_readiness"
+kind = "aggregate"
+description = "Overall release readiness"
+operator = "hard_conjunction"
+exponent = 0.0
+children = [
+  { ref = "critical_safety", weight = 1.0 },
+  { ref = "delivery_fitness", weight = 1.0 },
+]

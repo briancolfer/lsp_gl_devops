@@ -2,45 +2,27 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
-from typing import Dict, Mapping
+from typing import Dict, Mapping, Optional
 
 from ..category import FactorObservation
-from ..model import AggregateCriterion, EvaluationModel, LeafCriterion, weighted
-from ..operators import GradedOperator
+from ..config import Policy, load_packaged_policy
+from ..model import EvaluationResult
 
 
-APPLICATION_CAUSE_FACTORS = (
-    "recent_application_change",
-    "application_error_concentration",
-    "application_scope_isolation",
+INCIDENT_POLICY = load_packaged_policy("incident.toml")
+APPLICATION_CAUSE_FACTORS = INCIDENT_POLICY.factor_names_for(
+    str(INCIDENT_POLICY.decision["application_root"])
 )
-INFRASTRUCTURE_CAUSE_FACTORS = (
-    "infrastructure_fault_evidence",
-    "cross_service_impact",
-    "dependency_failure_evidence",
+INFRASTRUCTURE_CAUSE_FACTORS = INCIDENT_POLICY.factor_names_for(
+    str(INCIDENT_POLICY.decision["infrastructure_root"])
 )
-ROLLBACK_FACTORS = (
-    "recent_application_change",
-    "rollback_reversibility",
-    "known_good_version_confidence",
-    "rollback_recovery_speed",
-    "database_backward_compatibility",
+ROLLBACK_FACTORS = INCIDENT_POLICY.factor_names_for(
+    str(INCIDENT_POLICY.decision["rollback_root"])
 )
-ROLLFORWARD_FACTORS = (
-    "cause_understanding",
-    "fix_readiness",
-    "fix_validation_confidence",
-    "deployment_path_health",
-    "database_forward_safety",
+ROLLFORWARD_FACTORS = INCIDENT_POLICY.factor_names_for(
+    str(INCIDENT_POLICY.decision["rollforward_root"])
 )
-INCIDENT_FACTOR_NAMES = tuple(
-    dict.fromkeys(
-        APPLICATION_CAUSE_FACTORS
-        + INFRASTRUCTURE_CAUSE_FACTORS
-        + ROLLBACK_FACTORS
-        + ROLLFORWARD_FACTORS
-    )
-)
+INCIDENT_FACTOR_NAMES = INCIDENT_POLICY.factor_names
 """Factor names in the initial, explicitly heuristic incident profile."""
 
 
@@ -61,12 +43,14 @@ class RecoveryAction(Enum):
 class CauseDecision:
     outcome: Cause
     scores: Mapping[Cause, float]
+    breakdowns: Mapping[Cause, EvaluationResult]
 
 
 @dataclass(frozen=True)
 class RecoveryDecision:
     outcome: RecoveryAction
     scores: Mapping[RecoveryAction, float]
+    breakdowns: Mapping[RecoveryAction, EvaluationResult]
 
 
 @dataclass(frozen=True)
@@ -76,77 +60,49 @@ class IncidentDecision:
     evidence: Mapping[str, FactorObservation]
 
 
-def _mean_model(name: str, factors: tuple[str, ...]) -> EvaluationModel:
-    return EvaluationModel(
-        AggregateCriterion(
-            name=name,
-            operator=GradedOperator.neutral(),
-            children=tuple(weighted(LeafCriterion(factor)) for factor in factors),
-        )
-    )
-
-
-def _recovery_model(
-    name: str, factors: tuple[str, ...], mandatory_factor: str
-) -> EvaluationModel:
-    supporting_factors = tuple(
-        factor for factor in factors if factor != mandatory_factor
-    )
-    support = AggregateCriterion(
-        name=f"{name}_support",
-        operator=GradedOperator.soft_conjunction(0.5),
-        children=tuple(
-            weighted(LeafCriterion(factor)) for factor in supporting_factors
-        ),
-    )
-    return EvaluationModel(
-        AggregateCriterion(
-            name=name,
-            operator=GradedOperator.hard_conjunction(),
-            children=(
-                weighted(LeafCriterion(mandatory_factor)),
-                weighted(support),
-            ),
-        )
-    )
-
-
 class IncidentEvaluator:
     """Evaluate cause evidence and recovery alternatives without forcing certainty."""
 
     def __init__(
         self,
         *,
-        minimum_score: float = 0.6,
-        minimum_margin: float = 0.1,
+        minimum_score: Optional[float] = None,
+        minimum_margin: Optional[float] = None,
+        policy: Policy = INCIDENT_POLICY,
     ) -> None:
-        self.minimum_score = minimum_score
-        self.minimum_margin = minimum_margin
-        self.application_model = _mean_model(
-            "application_cause", APPLICATION_CAUSE_FACTORS
+        if policy.decision["kind"] != "incident":
+            raise ValueError("IncidentEvaluator requires an incident policy")
+        self.policy = policy
+        self.minimum_score = (
+            float(policy.decision["minimum_score"])
+            if minimum_score is None
+            else minimum_score
         )
-        self.infrastructure_model = _mean_model(
-            "infrastructure_cause", INFRASTRUCTURE_CAUSE_FACTORS
+        self.minimum_margin = (
+            float(policy.decision["minimum_margin"])
+            if minimum_margin is None
+            else minimum_margin
         )
-        self.rollback_model = _recovery_model(
-            "rollback",
-            ROLLBACK_FACTORS,
-            "database_backward_compatibility",
+        self.application_model = policy.model(
+            str(policy.decision["application_root"])
         )
-        self.rollforward_model = _recovery_model(
-            "rollforward",
-            ROLLFORWARD_FACTORS,
-            "database_forward_safety",
+        self.infrastructure_model = policy.model(
+            str(policy.decision["infrastructure_root"])
+        )
+        self.rollback_model = policy.model(str(policy.decision["rollback_root"]))
+        self.rollforward_model = policy.model(
+            str(policy.decision["rollforward_root"])
         )
 
     def evaluate(
         self, observations: Mapping[str, FactorObservation]
     ) -> IncidentDecision:
+        cause_breakdowns = {
+            Cause.APPLICATION: self.application_model.evaluate(observations),
+            Cause.INFRASTRUCTURE: self.infrastructure_model.evaluate(observations),
+        }
         cause_scores: Dict[Cause, float] = {
-            Cause.APPLICATION: self.application_model.evaluate(observations).score,
-            Cause.INFRASTRUCTURE: self.infrastructure_model.evaluate(
-                observations
-            ).score,
+            cause: breakdown.score for cause, breakdown in cause_breakdowns.items()
         }
         application_score = cause_scores[Cause.APPLICATION]
         infrastructure_score = cause_scores[Cause.INFRASTRUCTURE]
@@ -159,13 +115,13 @@ class IncidentEvaluator:
         else:
             cause = Cause.INFRASTRUCTURE
 
+        recovery_breakdowns = {
+            RecoveryAction.ROLLBACK: self.rollback_model.evaluate(observations),
+            RecoveryAction.ROLLFORWARD: self.rollforward_model.evaluate(observations),
+        }
         recovery_scores: Dict[RecoveryAction, float] = {
-            RecoveryAction.ROLLBACK: self.rollback_model.evaluate(
-                observations
-            ).score,
-            RecoveryAction.ROLLFORWARD: self.rollforward_model.evaluate(
-                observations
-            ).score,
+            action: breakdown.score
+            for action, breakdown in recovery_breakdowns.items()
         }
         rollback_score = recovery_scores[RecoveryAction.ROLLBACK]
         rollforward_score = recovery_scores[RecoveryAction.ROLLFORWARD]
@@ -180,7 +136,15 @@ class IncidentEvaluator:
             recovery = RecoveryAction.ROLLFORWARD
 
         return IncidentDecision(
-            cause=CauseDecision(outcome=cause, scores=cause_scores),
-            recovery=RecoveryDecision(outcome=recovery, scores=recovery_scores),
+            cause=CauseDecision(
+                outcome=cause,
+                scores=cause_scores,
+                breakdowns=cause_breakdowns,
+            ),
+            recovery=RecoveryDecision(
+                outcome=recovery,
+                scores=recovery_scores,
+                breakdowns=recovery_breakdowns,
+            ),
             evidence=dict(observations),
         )
