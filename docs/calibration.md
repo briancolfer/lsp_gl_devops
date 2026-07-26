@@ -86,6 +86,10 @@ Every policy change should begin with a concrete prior case:
 4. Refactor without changing behavior.
 5. Record the policy version and rationale.
 
+Weights, operators, factors, and thresholds live in versioned TOML policy
+files. Update `profile_version` whenever a policy change can alter results,
+and retain the prior policy with historical evaluation records.
+
 Do not tune only to improve agreement with past human decisions. Review
 whether those decisions produced the desired operational outcomes.
 

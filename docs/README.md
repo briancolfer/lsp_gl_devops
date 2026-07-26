@@ -10,7 +10,9 @@ Start here:
    implementation.
 2. [How to use the repository](how-to-use.md) covers setup, the generic
    library, the CI/CD evaluator, and the incident-response evaluator.
-3. [Calibration](calibration.md) describes how to replace the initial
+3. [TOML configuration](configuration.md) specifies policy, evaluation input,
+   validation, and result artifacts.
+4. [Calibration](calibration.md) describes how to replace the initial
    heuristics with preferences supported by stakeholder judgment and observed
    outcomes.
 
@@ -25,6 +27,8 @@ The repository provides:
 - weighted power means
 - seven basic graded conjunction/disjunction operators and negation
 - hierarchical preference trees
+- strict TOML policy and evaluation-input loading
+- JSON result artifacts containing decision trees and raw evidence
 - a CI/CD release-readiness reference profile
 - an incident-response reference profile for cause attribution and recovery
   choice

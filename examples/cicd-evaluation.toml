@@ -1,0 +1,60 @@
+schema_version = 1
+profile_id = "cicd-release-readiness"
+profile_version = "0.1.0"
+
+[factors.security_control_effectiveness]
+category = 6
+
+[factors.security_control_effectiveness.raw_metrics]
+critical_findings = 0
+high_findings = 0
+
+[factors.security_exposure]
+category = 6
+
+[factors.security_exposure.raw_metrics]
+internet_exposed = false
+
+[factors.deployment_stability]
+category = 6
+
+[factors.deployment_stability.raw_metrics]
+successful_canary_minutes = 30
+canary_error_rate = 0.001
+
+[factors.database_change_safety]
+category = 5
+
+[factors.database_change_safety.raw_metrics]
+backward_compatible = true
+rollback_tested = true
+
+[factors.test_effectiveness]
+category = 6
+
+[factors.test_effectiveness.raw_metrics]
+coverage_percent = 82.5
+
+[factors.lead_time_performance]
+category = 5
+
+[factors.deployment_frequency_suitability]
+category = 5
+
+[factors.observability_readiness]
+category = 6
+
+[factors.rollback_readiness]
+category = 6
+
+[factors.policy_compliance]
+category = 7
+
+[factors.auditability]
+category = 6
+
+[factors.pipeline_efficiency]
+category = 5
+
+[factors.delivery_cost_efficiency]
+category = 5

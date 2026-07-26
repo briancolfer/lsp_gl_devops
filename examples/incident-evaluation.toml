@@ -1,0 +1,58 @@
+schema_version = 1
+profile_id = "incident-response"
+profile_version = "0.1.0"
+
+[factors.recent_application_change]
+category = 7
+
+[factors.recent_application_change.raw_metrics]
+minutes_since_deployment = 12
+
+[factors.application_error_concentration]
+category = 6
+
+[factors.application_error_concentration.raw_metrics]
+affected_service = "checkout"
+error_rate = 0.18
+
+[factors.application_scope_isolation]
+category = 6
+
+[factors.infrastructure_fault_evidence]
+category = 2
+
+[factors.cross_service_impact]
+category = 2
+
+[factors.dependency_failure_evidence]
+category = 2
+
+[factors.rollback_reversibility]
+category = 6
+
+[factors.known_good_version_confidence]
+category = 7
+
+[factors.rollback_recovery_speed]
+category = 6
+
+[factors.database_backward_compatibility]
+category = 7
+
+[factors.database_backward_compatibility.raw_metrics]
+backward_compatible = true
+
+[factors.cause_understanding]
+category = 4
+
+[factors.fix_readiness]
+category = 2
+
+[factors.fix_validation_confidence]
+category = 2
+
+[factors.deployment_path_health]
+category = 6
+
+[factors.database_forward_safety]
+category = 5

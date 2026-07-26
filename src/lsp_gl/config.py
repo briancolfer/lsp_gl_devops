@@ -3,6 +3,7 @@ from __future__ import annotations
 import math
 import tomllib
 from dataclasses import dataclass
+from importlib.resources import files
 from pathlib import Path
 from typing import Mapping, Optional
 
@@ -411,7 +412,11 @@ def load_policy_file(path: Path | str) -> Policy:
 
 
 def load_packaged_policy(filename: str) -> Policy:
-    return load_policy_file(Path(__file__).with_name("policies") / filename)
+    resource = files("lsp_gl.policies").joinpath(filename)
+    return load_policy_text(
+        resource.read_text(encoding="utf-8"),
+        source=f"lsp_gl.policies/{filename}",
+    )
 
 
 def load_evaluation_input_text(

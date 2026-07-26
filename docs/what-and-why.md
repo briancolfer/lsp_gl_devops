@@ -65,7 +65,7 @@ rollback that the database cannot safely support.
 The mathematics is reusable. The preferences are contextual.
 
 The generic library supplies scales, operators, and hierarchical criteria.
-The CI/CD and incident-response packages supply initial factor trees and
+Versioned TOML policies supply the factor trees, weights, operators, and
 decision thresholds. Keeping those layers separate makes it possible to
 change stakeholder policy without rewriting the scoring implementation.
 

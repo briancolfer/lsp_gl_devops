@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from datetime import date, datetime, time
+from pathlib import Path
 from typing import Mapping
 
 from .config import Policy
@@ -39,6 +40,13 @@ def _profile_document(policy: Policy) -> dict[str, str]:
     }
 
 
+def _breakdown_with_value(breakdowns: Mapping, value: str) -> EvaluationResult:
+    for key, breakdown in breakdowns.items():
+        if key.value == value:
+            return breakdown
+    raise ValueError(f"missing evaluation breakdown: {value}")
+
+
 def cicd_result_document(policy: Policy, decision) -> dict[str, object]:
     return {
         "schema_version": 1,
@@ -73,22 +81,16 @@ def incident_result_document(policy: Policy, decision) -> dict[str, object]:
         },
         "evaluations": {
             "application": evaluation_result_document(
-                cause_breakdowns[next(key for key in cause_breakdowns if key.value == "application")]
+                _breakdown_with_value(cause_breakdowns, "application")
             ),
             "infrastructure": evaluation_result_document(
-                cause_breakdowns[
-                    next(key for key in cause_breakdowns if key.value == "infrastructure")
-                ]
+                _breakdown_with_value(cause_breakdowns, "infrastructure")
             ),
             "rollback": evaluation_result_document(
-                recovery_breakdowns[
-                    next(key for key in recovery_breakdowns if key.value == "rollback")
-                ]
+                _breakdown_with_value(recovery_breakdowns, "rollback")
             ),
             "rollforward": evaluation_result_document(
-                recovery_breakdowns[
-                    next(key for key in recovery_breakdowns if key.value == "rollforward")
-                ]
+                _breakdown_with_value(recovery_breakdowns, "rollforward")
             ),
         },
         "evidence": {
@@ -103,3 +105,10 @@ def incident_result_document(policy: Policy, decision) -> dict[str, object]:
 
 def result_json(document: Mapping[str, object]) -> str:
     return json.dumps(document, indent=2, ensure_ascii=False) + "\n"
+
+
+def write_result_json(
+    path: Path | str,
+    document: Mapping[str, object],
+) -> None:
+    Path(path).write_text(result_json(document), encoding="utf-8")

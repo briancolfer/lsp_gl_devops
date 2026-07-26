@@ -23,6 +23,7 @@ reviewed by stakeholders and calibrated against observed outcomes.
 - [Documentation index](docs/README.md)
 - [What this repository is and why it exists](docs/what-and-why.md)
 - [How to use the library and reference profiles](docs/how-to-use.md)
+- [TOML policy and evaluation format](docs/configuration.md)
 - [How to calibrate the model from feedback](docs/calibration.md)
 
 ## Preference inputs

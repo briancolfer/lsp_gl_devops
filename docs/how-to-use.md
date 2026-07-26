@@ -12,6 +12,25 @@ uv sync
 The tests are the behavioral specification. Run them before and after changing
 operators, preference mappings, factor trees, or decision thresholds.
 
+## Load a policy and evaluation input
+
+The built-in evaluators load their packaged policies automatically. External
+policy files use the same strict loader:
+
+```python
+from lsp_gl import load_evaluation_input_file, load_policy_file
+
+policy = load_policy_file("policy.toml")
+evaluation_input = load_evaluation_input_file(
+    "evaluation.toml",
+    policy=policy,
+)
+```
+
+Complete input examples are available in [`examples/`](../examples/). The
+loader requires the input profile ID and version to match the policy and
+requires exactly the policy's factor set.
+
 ## Use the generic preference model
 
 Build a tree from leaf criteria and aggregate criteria:
@@ -111,6 +130,10 @@ print(decision.recommendation.value)  # deploy, review, or hold
 print(decision.breakdown.find("critical_safety").score)
 ```
 
+The default evaluator reads factor names, operators, weights, and thresholds
+from [`cicd.toml`](../src/lsp_gl/policies/cicd.toml). A separately loaded CI/CD
+policy can be injected with `CICDEvaluator(policy=policy)`.
+
 The default thresholds are:
 
 - deploy at `0.75` or higher
@@ -162,6 +185,9 @@ print(decision.recovery.outcome.value)
 print(decision.recovery.scores)
 ```
 
+The default evaluator reads its four alternative trees from
+[`incident.toml`](../src/lsp_gl/policies/incident.toml).
+
 The default policy requires a preference of at least `0.60` and a winning
 margin of at least `0.10`. Weak or close evidence causes escalation rather
 than a forced choice.
@@ -174,6 +200,22 @@ evaluator = IncidentEvaluator(
     minimum_margin=0.15,
 )
 ```
+
+## Write a result artifact
+
+Policy and calculated scores remain separate. Build and write a JSON result:
+
+```python
+from lsp_gl.artifacts import cicd_result_document, write_result_json
+from lsp_gl.profiles.cicd import CICD_POLICY, CICDEvaluator
+
+decision = CICDEvaluator().evaluate(observations)
+document = cicd_result_document(CICD_POLICY, decision)
+write_result_json("result.json", document)
+```
+
+For incidents, use `incident_result_document`. The result includes the final
+decision, alternative scores, evaluated trees, and raw metric evidence.
 
 ## Operational use
 

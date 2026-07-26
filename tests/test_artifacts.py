@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 
@@ -6,8 +7,14 @@ from lsp_gl.artifacts import (
     cicd_result_document,
     incident_result_document,
     result_json,
+    write_result_json,
 )
-from lsp_gl.config import PolicyError, load_evaluation_input_text, load_policy_text
+from lsp_gl.config import (
+    PolicyError,
+    load_evaluation_input_file,
+    load_evaluation_input_text,
+    load_policy_text,
+)
 from lsp_gl.profiles.cicd import CICD_FACTOR_NAMES, CICD_POLICY, CICDEvaluator
 from lsp_gl.profiles.incident import (
     INCIDENT_FACTOR_NAMES,
@@ -169,3 +176,31 @@ def test_result_document_serializes_as_stable_pretty_json():
     assert serialized.endswith("\n")
     assert json.loads(serialized) == document
     assert serialized.index('"schema_version"') < serialized.index('"profile"')
+
+
+def test_result_document_can_be_written_as_json(tmp_path):
+    ratings = observations(CICD_FACTOR_NAMES, category=7)
+    document = cicd_result_document(
+        CICD_POLICY,
+        CICDEvaluator().evaluate(ratings),
+    )
+    destination = tmp_path / "result.json"
+
+    write_result_json(destination, document)
+
+    assert json.loads(destination.read_text(encoding="utf-8")) == document
+
+
+@pytest.mark.parametrize(
+    ("filename", "policy"),
+    [
+        ("cicd-evaluation.toml", CICD_POLICY),
+        ("incident-evaluation.toml", INCIDENT_POLICY),
+    ],
+)
+def test_documented_example_inputs_are_valid(filename, policy):
+    path = Path(__file__).parents[1] / "examples" / filename
+
+    evaluation_input = load_evaluation_input_file(path, policy=policy)
+
+    assert tuple(evaluation_input.observations) == policy.factor_names

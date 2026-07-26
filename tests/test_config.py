@@ -1,7 +1,11 @@
+from pathlib import Path
+import tomllib
+
 import pytest
 
+import lsp_gl.config as config
 from lsp_gl.category import FactorObservation
-from lsp_gl.config import PolicyError, load_policy_text
+from lsp_gl.config import PolicyError, load_packaged_policy, load_policy_text
 
 
 VALID_POLICY = """
@@ -39,6 +43,30 @@ children = [
   { ref = "optional", weight = 1.0 },
 ]
 """
+
+
+def test_packaged_policy_toml_is_declared_as_package_data():
+    project = tomllib.loads(
+        (Path(__file__).parents[1] / "pyproject.toml").read_text(encoding="utf-8")
+    )
+
+    assert "policies/*.toml" in project["tool"]["setuptools"]["package-data"]["lsp_gl"]
+
+
+def test_packaged_policy_uses_package_resources(monkeypatch):
+    class Resource:
+        def read_text(self, *, encoding):
+            assert encoding == "utf-8"
+            return VALID_POLICY
+
+    class Package:
+        def joinpath(self, filename):
+            assert filename == "cicd.toml"
+            return Resource()
+
+    monkeypatch.setattr(config, "files", lambda package: Package())
+
+    assert load_packaged_policy("cicd.toml").profile_id == "test-policy"
 
 
 def test_policy_toml_builds_a_versioned_evaluation_model():
